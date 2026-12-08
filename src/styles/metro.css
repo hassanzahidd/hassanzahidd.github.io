@@ -1,0 +1,2312 @@
+/* ==========================================================================
+   Windows Phone 7/8 Metro Pivot / Panorama — Portfolio Design System
+   Pure #000000 canvas, 0px corners, local Segoe UI Light/Regular/Semibold,
+   authentic 3D Turnstile Feather, Pivot Header Parallax & PlaneProjection Tilt
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Segoe UI Metro';
+  src: local('Segoe UI Light'), local('SegoeUI-Light'), local('Segoe WP Light');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Segoe UI Metro';
+  src: local('Segoe UI Light'), local('SegoeUI-Light'), local('Segoe WP Light');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Segoe UI Metro';
+  src: local('Segoe UI Semilight'), local('SegoeUI-Semilight'), local('Segoe WP SemiLight');
+  font-weight: 350;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Segoe UI Metro';
+  src: local('Segoe UI'), local('SegoeUI'), local('Segoe WP');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Segoe UI Metro';
+  src: local('Segoe UI Semibold'), local('SegoeUI-Semibold'), local('Segoe WP Semibold');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Segoe UI Metro';
+  src: local('Segoe UI Bold'), local('SegoeUI-Bold'), local('Segoe WP Bold');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --metro-bg: #000000;
+  --metro-fg: #ffffff;
+  --metro-fg-secondary: #d4d4d4;
+  --metro-fg-muted: #999999;
+  --metro-fg-subtle: #666666;
+
+  --metro-green-tile: #058a00;
+  --metro-green-tile-hover: #07a300;
+  --metro-green-btn: #0a8c05;
+  --metro-green-btn-hover: #0da807;
+  --metro-green-accent: #14e80a;
+  --metro-gray-tile: #333333;
+  --metro-gray-tile-hover: #424242;
+
+  --orbit-blue: #473bff;
+
+  --font-metro: 'Segoe UI Metro', 'Segoe UI', 'Segoe WP', -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --font-metro-light: 'Segoe UI Light', 'Segoe UI Metro', 'Segoe UI', sans-serif;
+
+  /* Panorama / Pivot layout tokens */
+  --title-left: clamp(14px, 1.4vw, 24px);
+  --peek-width: clamp(86px, 10.5vw, 168px);
+  --pane-pad-x: clamp(28px, 6.2vw, 96px);
+  --header-height: clamp(84px, 13.5vh, 146px);
+  --title-size: clamp(44px, 7vw, 104px);
+  --bottom-bar-h: 44px;
+
+  /* Authentic Windows Phone 7/8 Metro physics curves ("fast out, silky heavy friction stop") */
+  --metro-decel: cubic-bezier(0.06, 0.92, 0.16, 1);
+  --metro-accel: cubic-bezier(0.55, 0.04, 0.92, 0.36);
+  --metro-title-ease: cubic-bezier(0.08, 0.92, 0.18, 1);
+  --metro-tilt-spring: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Projects Continuum fan-out (exact 0.3s ease-out / Metro glide) */
+  --proj-duration: 0.32s;
+  --proj-ease: cubic-bezier(0.12, 0.9, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  background-color: var(--metro-bg);
+  color: var(--metro-fg);
+  font-family: var(--font-metro);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  user-select: text;
+}
+
+::selection {
+  background: var(--metro-green-tile);
+  color: #ffffff;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  border-radius: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   Metro Pivot Shell: Independent Parallax Title Track + 3D Turnstile Stage
+   ========================================================================== */
+
+.panorama-shell {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  background: var(--metro-bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Layer 1: Giant Metro Title Track — glides at independent foreground parallax speed.
+   ONLY the next section's title peeks into the right edge of the previous page. */
+.metro-title-viewport {
+  position: relative;
+  flex: 0 0 var(--header-height);
+  width: 100vw;
+  height: var(--header-height);
+  overflow: hidden;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.metro-title-rail {
+  position: relative;
+  height: 100%;
+  will-change: transform;
+  transition: transform 0.64s var(--metro-title-ease);
+  pointer-events: none;
+}
+
+.metro-title-slot {
+  position: absolute;
+  top: clamp(8px, 1.5vh, 18px);
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.panorama-title {
+  display: inline-block;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--metro-fg);
+  font-family: var(--font-metro-light);
+  font-size: var(--title-size);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: 0.075em;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  transform-origin: left center;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.48s var(--metro-title-ease),
+    transform 0.56s var(--metro-title-ease),
+    color 0.3s ease-out;
+}
+
+.panorama-title.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  animation: metroTitleBoot 0.62s var(--metro-decel) both;
+}
+
+/* Prevent replay on every re-render by keeping boot only on initial class */
+.panorama-shell.has-navigated .panorama-title.is-active {
+  animation: none;
+}
+
+@keyframes metroTitleBoot {
+  0% {
+    opacity: 0;
+    transform: translate3d(90px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.panorama-title.is-peek {
+  opacity: 0.44;
+  pointer-events: auto;
+}
+
+.panorama-title.is-peek:hover {
+  opacity: 0.82;
+  transform: translate3d(-10px, 0, 0);
+}
+
+.panorama-title.is-offscreen {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.panorama-title:focus-visible {
+  outline: 2px solid var(--metro-green-accent);
+  outline-offset: 6px;
+}
+
+/* Keep Projects title & peeking "ce" visible cleanly like the updated mockups */
+.panorama-shell.is-project-expanded .panorama-title.is-active {
+  opacity: 0.85;
+}
+
+.panorama-shell.is-project-expanded .metro-bottom-nav {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Layer 2: Discrete Full-Width 3D Perspective Stage (ZERO next-page content peeks in) */
+.metro-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100vw;
+  min-height: 0;
+  overflow: visible;
+  z-index: 10;
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+}
+
+.panorama-shell.is-project-expanded .metro-stage {
+  z-index: 25;
+}
+
+.metro-page-layer {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--pane-pad-x) calc(var(--bottom-bar-h) + 20px) var(--pane-pad-x);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   Authentic Windows Phone 7/8 Metro 3D Turnstile Feather Page Transitions
+   - Outgoing items peel swiftly out on a 3D Y-axis hinge (0..220ms)
+   - Incoming items swing in after a 95ms handoff with exponential deceleration
+     and staggered 55ms feathering so every section flows like a Lumia / Zune HD
+   ========================================================================== */
+
+.metro-page-layer.is-exiting {
+  pointer-events: none;
+  z-index: 5;
+}
+
+.metro-page-layer.is-entering {
+  z-index: 10;
+}
+
+/* Outgoing container subtle depth sweep + staggered 3D Turnstile peel-out on items */
+.metro-page-layer.is-exiting.dir-next {
+  animation: metroTurnstilePageOutLeft 0.24s var(--metro-accel) forwards;
+}
+
+.metro-page-layer.is-exiting.dir-prev {
+  animation: metroTurnstilePageOutRight 0.24s var(--metro-accel) forwards;
+}
+
+.metro-page-layer.is-exiting.dir-next .metro-stagger {
+  transform-origin: left center;
+  animation: metroFeatherOutLeft 0.22s var(--metro-accel) both;
+  animation-delay: calc(var(--stagger, 0) * 24ms);
+}
+
+.metro-page-layer.is-exiting.dir-prev .metro-stagger {
+  transform-origin: right center;
+  animation: metroFeatherOutRight 0.22s var(--metro-accel) both;
+  animation-delay: calc(var(--stagger, 0) * 24ms);
+}
+
+/* Incoming staggered 3D Turnstile Feather entrance (starts 95ms into handoff so exit & enter never clash) */
+.metro-page-layer.is-entering.dir-next .metro-stagger {
+  transform-origin: left center;
+  animation: metroFeatherInFromRight 0.62s var(--metro-decel) both;
+  animation-delay: calc(85ms + var(--stagger, 0) * 52ms);
+}
+
+.metro-page-layer.is-entering.dir-prev .metro-stagger {
+  transform-origin: right center;
+  animation: metroFeatherInFromLeft 0.62s var(--metro-decel) both;
+  animation-delay: calc(85ms + var(--stagger, 0) * 52ms);
+}
+
+/* Initial page-load entrance (no exit delay, immediate crisp Turnstile Feather) */
+.metro-page-layer.is-boot .metro-stagger {
+  transform-origin: left center;
+  animation: metroFeatherInFromRight 0.68s var(--metro-decel) both;
+  animation-delay: calc(40ms + var(--stagger, 0) * 65ms);
+}
+
+/* Ensure non-staggered elements inside Projects (like the motion layer) also enter & exit cleanly */
+.metro-page-layer.is-exiting.dir-next .projects-motion-layer {
+  transform-origin: left center;
+  animation: metroFeatherOutLeft 0.22s var(--metro-accel) both;
+}
+
+.metro-page-layer.is-exiting.dir-prev .projects-motion-layer {
+  transform-origin: right center;
+  animation: metroFeatherOutRight 0.22s var(--metro-accel) both;
+}
+
+.metro-page-layer.is-entering.dir-next .projects-motion-layer {
+  transform-origin: left center;
+  animation: metroMotionLayerInRight 0.62s var(--metro-decel) 85ms both;
+}
+
+.metro-page-layer.is-entering.dir-prev .projects-motion-layer {
+  transform-origin: right center;
+  animation: metroMotionLayerInLeft 0.62s var(--metro-decel) 85ms both;
+}
+
+@keyframes metroTurnstilePageOutLeft {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-110px, 0, -40px);
+  }
+}
+
+@keyframes metroTurnstilePageOutRight {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(110px, 0, -40px);
+  }
+}
+
+@keyframes metroFeatherOutLeft {
+  0% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(-140px, 0, -50px) rotateY(26deg);
+  }
+}
+
+@keyframes metroFeatherOutRight {
+  0% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(140px, 0, -50px) rotateY(-26deg);
+  }
+}
+
+@keyframes metroFeatherInFromRight {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(240px, 0, -70px) rotateY(-24deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg);
+  }
+}
+
+@keyframes metroFeatherInFromLeft {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(-240px, 0, -70px) rotateY(24deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg);
+  }
+}
+
+@keyframes metroMotionLayerInRight {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(220px, 0, -50px) rotateY(-18deg);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg);
+  }
+}
+
+@keyframes metroMotionLayerInLeft {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(-220px, 0, -50px) rotateY(18deg);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg);
+  }
+}
+
+/* ==========================================================================
+   Windows Phone 3D PlaneProjection TiltEffect (for Tiles & Metro Buttons)
+   ========================================================================== */
+
+.metro-tilt-surface {
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  --tilt-tz: 0px;
+  --tilt-scale: 1;
+  transform-style: preserve-3d;
+  transform: perspective(650px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry))
+    translateZ(var(--tilt-tz)) scale(var(--tilt-scale));
+  transition:
+    transform 0.28s var(--metro-tilt-spring),
+    background-color 0.16s ease-out,
+    outline-color 0.16s ease-out;
+  will-change: transform;
+}
+
+.metro-tilt-surface.is-tilting-press {
+  transition:
+    transform 0.08s ease-out,
+    background-color 0.12s ease-out;
+}
+
+/* Content region inside every section */
+.panorama-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+.panorama-content--top {
+  justify-content: flex-start;
+  padding-top: clamp(18px, 4.5vh, 52px);
+}
+
+/* ==========================================================================
+   Section 1: Hero (Hassan zahid)
+   Left column: role + tagline + two Live Tiles | Right: 4x4 Metro Grid + Bugdroid
+   ========================================================================== */
+
+.hero-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(36px, 5vw, 84px);
+  width: 100%;
+  max-width: none;
+  padding-bottom: clamp(12px, 2.5vh, 28px);
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 0 1 640px;
+}
+
+.hero-role-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 1.8vw, 28px);
+  margin-bottom: clamp(22px, 3.2vh, 36px);
+}
+
+.hero-android-icon {
+  width: clamp(50px, 4.6vw, 76px);
+  height: auto;
+  color: #058a00;
+  flex-shrink: 0;
+}
+
+.hero-role-title {
+  font-family: var(--font-metro);
+  font-size: clamp(26px, 2.75vw, 46px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.005em;
+  color: var(--metro-fg);
+  white-space: nowrap;
+}
+
+.hero-tagline {
+  font-size: clamp(16px, 1.35vw, 22px);
+  font-weight: 400;
+  line-height: 1.56;
+  color: var(--metro-fg-secondary);
+  margin-bottom: clamp(30px, 4.8vh, 52px);
+}
+
+/* Classic Windows Phone Live Tiles (stacked cleanly under tagline on left) */
+.hero-tiles {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(14px, 1.5vw, 24px);
+  flex-shrink: 0;
+}
+
+.metro-tile {
+  position: relative;
+  width: clamp(134px, 12.2vw, 204px);
+  height: clamp(134px, 12.2vw, 204px);
+  border: none;
+  border-radius: 0;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: left;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.metro-tile:hover {
+  outline-color: rgba(255, 255, 255, 0.32);
+}
+
+.metro-tile:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.metro-tile--gray {
+  background-color: var(--metro-gray-tile);
+}
+
+.metro-tile--gray:hover {
+  background-color: var(--metro-gray-tile-hover);
+}
+
+.metro-tile--green {
+  background-color: var(--metro-green-tile);
+}
+
+.metro-tile--green:hover {
+  background-color: var(--metro-green-tile-hover);
+}
+
+.metro-tile__icon {
+  width: clamp(50px, 4.8vw, 76px);
+  height: clamp(50px, 4.8vw, 76px);
+  color: #ffffff;
+  margin-bottom: 14px;
+  transform: translateZ(16px);
+  transition: transform 0.28s var(--metro-decel);
+}
+
+.metro-tile--gray:hover .metro-tile__icon {
+  transform: translate3d(4px, -4px, 22px);
+}
+
+.metro-tile--green:hover .metro-tile__icon {
+  transform: translate3d(0, -3px, 22px);
+}
+
+.metro-tile__label {
+  position: absolute;
+  left: 15px;
+  bottom: 12px;
+  font-size: clamp(14px, calc(1.08vw + 1px), 19px);
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: #ffffff;
+  transform: translateZ(10px);
+}
+
+/* Right Hero Artwork: 4x4 Metro Tile Mosaic + Overlaid Full-Body Android Bugdroid */
+.hero-mosaic-wrap {
+  position: relative;
+  width: clamp(300px, min(46vw, 74vh), 720px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  margin-right: 0;
+}
+
+.hero-mosaic-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 3px;
+  background: #000000;
+}
+
+.hero-mosaic-cell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  overflow: hidden;
+  transition:
+    filter 0.2s ease-out,
+    transform 0.24s var(--metro-decel);
+}
+
+.hero-mosaic-cell:hover {
+  filter: brightness(1.14);
+}
+
+.hero-mosaic-cell--gray {
+  background-color: #333333;
+}
+
+.hero-mosaic-cell--dark-gray {
+  background-color: #1f1f1f;
+}
+
+.hero-mosaic-cell--green {
+  background-color: #058a00;
+}
+
+.hero-mosaic-cell--black-outline {
+  background-color: #000000;
+  box-shadow:
+    inset 0 0 0 1px #525252,
+    inset 0 -1.5px 0 0 #a6a6a6;
+}
+
+/* Row 2 Col 1: Metro green tile with light-gray right-facing semicircle docked flush left */
+.hero-mosaic-cell--green-semicircle {
+  background-color: #058a00;
+}
+
+.hero-mosaic-cell--green-semicircle::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background-color: #d9d9d9;
+  border-radius: 0 999px 999px 0;
+}
+
+/* Row 4 Col 2: Top half dark gray (#333333), bottom half Metro green (#058A00) */
+.hero-mosaic-cell--split-gray-green {
+  background: linear-gradient(to bottom, #333333 0% 50%, #058a00 50% 100%);
+}
+
+/* Row 4 Col 3: Top half Metro green (#058A00), bottom half pure white (#FFFFFF) */
+.hero-mosaic-cell--split-green-white {
+  background: linear-gradient(to bottom, #058a00 0% 50%, #ffffff 50% 100%);
+}
+
+/* Row 4 Col 4: Metro green tile with centered solid black circle */
+.hero-mosaic-cell--green-black-circle {
+  background-color: #058a00;
+}
+
+.hero-mosaic-cell--green-black-circle::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54%;
+  height: 54%;
+  transform: translate(-50%, -50%);
+  background-color: #000000;
+  border-radius: 50%;
+}
+
+/* Diagonal Windows Phone Start Screen wave flip on Home enter / boot */
+.metro-page-layer.is-boot .hero-mosaic-cell,
+.metro-page-layer.is-entering .hero-mosaic-cell {
+  animation: metroMosaicTileFlip 0.56s var(--metro-decel) both;
+  animation-delay: calc(120ms + var(--tile-wave, 0) * 42ms);
+}
+
+@keyframes metroMosaicTileFlip {
+  0% {
+    opacity: 0;
+    transform: perspective(700px) rotateY(-42deg) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(700px) rotateY(0deg) scale(1);
+  }
+}
+
+/* Full-body pure white Bugdroid centered on columns 2 & 3, feet resting on Row 4 horizontal split */
+.hero-bugdroid {
+  position: absolute;
+  left: 20%;
+  top: 18%;
+  width: 60%;
+  height: auto;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.metro-page-layer.is-boot .hero-bugdroid,
+.metro-page-layer.is-entering .hero-bugdroid {
+  animation: metroBugdroidSlide 0.68s var(--metro-decel) 220ms both;
+}
+
+@keyframes metroBugdroidSlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(42px, 20px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-toast {
+  position: fixed;
+  top: 24px;
+  right: 28px;
+  background: var(--metro-green-tile);
+  color: #ffffff;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  z-index: 200;
+  animation: metroToastIn 0.34s var(--metro-decel);
+}
+
+@keyframes metroToastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(40px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   Section 2: About Me (Left bio + Right #333333 Metro-framed square portrait)
+   ========================================================================== */
+
+.about-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(36px, 5.5vw, 96px);
+  width: 100%;
+}
+
+.about-container {
+  flex: 1 1 560px;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3.6vh, 38px);
+}
+
+.about-lead {
+  font-family: var(--font-metro-light);
+  font-size: clamp(26px, 2.75vw, 42px);
+  font-weight: 300;
+  line-height: 1.32;
+  letter-spacing: 0.005em;
+  color: var(--metro-fg);
+}
+
+.about-body {
+  font-size: clamp(16px, 1.35vw, 20px);
+  font-weight: 400;
+  line-height: 1.66;
+  color: var(--metro-fg-secondary);
+  max-width: 640px;
+}
+
+.about-photo-frame {
+  width: clamp(260px, min(36vw, 58vh), 500px);
+  aspect-ratio: 1 / 1;
+  background-color: #333333;
+  padding: clamp(20px, 2.6vw, 38px);
+  flex-shrink: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.about-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+/* ==========================================================================
+   Section 3: Experience (2-column: Left timeline + Right 3x3 Metro Tile Grid)
+   ========================================================================== */
+
+.experience-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(36px, 5vw, 84px);
+  width: 100%;
+}
+
+.experience-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(26px, 4vh, 42px);
+  flex: 1 1 560px;
+  max-width: 600px;
+}
+
+.experience-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.experience-role-header--primary {
+  margin-bottom: clamp(16px, 2.4vh, 24px);
+}
+
+.experience-role-header--secondary {
+  margin-bottom: 12px;
+}
+
+.experience-role-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.experience-role {
+  color: #09ff00;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.experience-role--primary {
+  font-family: var(--font-metro);
+  font-size: clamp(26px, 2.5vw, 38px);
+  letter-spacing: 0.005em;
+}
+
+.experience-role--secondary {
+  font-family: var(--font-metro);
+  font-size: clamp(19px, 1.7vw, 24px);
+  letter-spacing: 0.01em;
+}
+
+.experience-meta {
+  font-size: clamp(12.5px, 0.95vw, 14px);
+  font-weight: 400;
+  color: var(--metro-fg-muted);
+  margin-top: 4px;
+  letter-spacing: 0.015em;
+}
+
+.experience-inline-date {
+  font-size: clamp(12.5px, 0.95vw, 14px);
+  font-weight: 400;
+  color: var(--metro-fg-muted);
+  letter-spacing: 0.015em;
+}
+
+.experience-projects {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.6vh, 26px);
+}
+
+.experience-project {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.experience-project-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.experience-project-name {
+  font-size: clamp(21px, 1.75vw, 25px);
+  font-weight: 700;
+  color: var(--metro-fg);
+  line-height: 1.25;
+}
+
+.experience-project-desc {
+  font-size: clamp(14px, 1.12vw, 16.5px);
+  line-height: 1.54;
+  color: var(--metro-fg-secondary);
+}
+
+.experience-project-tags {
+  font-size: clamp(12px, 0.92vw, 13.5px);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: #06b000;
+  margin-top: -1px;
+}
+
+.experience-bullets {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.experience-bullet {
+  position: relative;
+  padding-left: 16px;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.54;
+  color: var(--metro-fg-secondary);
+}
+
+.experience-bullet::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--metro-fg);
+}
+
+/* Right 3x3 Metro Live Tile Grid */
+.exp-tile-grid-wrap {
+  width: clamp(320px, min(42vw, 66vh), 600px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  margin-top: clamp(4px, 1vh, 14px);
+}
+
+.exp-tile-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 3px;
+  background: #000000;
+}
+
+.exp-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: clamp(10px, 1.15vw, 16px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  overflow: hidden;
+  transition:
+    filter 0.2s ease-out,
+    transform 0.24s var(--metro-decel);
+}
+
+.exp-tile:hover {
+  filter: brightness(1.13);
+}
+
+.exp-tile--green {
+  background-color: #058a00;
+  color: #ffffff;
+}
+
+.exp-tile--gray {
+  background-color: #333333;
+  color: #ffffff;
+}
+
+.exp-tile--feature-image {
+  align-items: center;
+  justify-content: center;
+  padding: 14%;
+}
+
+.exp-tile__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.exp-tile__stat {
+  font-family: var(--font-metro);
+  font-size: clamp(26px, 2.7vw, 42px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.exp-tile__svg {
+  width: clamp(22px, 2.2vw, 34px);
+  height: clamp(22px, 2.2vw, 34px);
+  color: #ffffff;
+  display: block;
+}
+
+.exp-tile__svg--lg {
+  width: clamp(28px, 2.7vw, 42px);
+  height: clamp(28px, 2.7vw, 42px);
+}
+
+.exp-tile__img {
+  width: clamp(28px, 2.7vw, 42px);
+  height: clamp(28px, 2.7vw, 42px);
+  object-fit: contain;
+  display: block;
+}
+
+.exp-tile__feature-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.exp-tile__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.exp-tile__title {
+  font-size: clamp(16px, 1.55vw, 24px);
+  font-weight: 600;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.exp-tile__subtitle {
+  font-size: clamp(11px, 0.92vw, 14px);
+  font-weight: 400;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Diagonal Windows Phone Start Screen wave flip on Experience enter */
+.metro-page-layer.is-entering .exp-tile {
+  animation: metroMosaicTileFlip 0.56s var(--metro-decel) both;
+  animation-delay: calc(110ms + var(--tile-wave, 0) * 48ms);
+}
+
+/* ==========================================================================
+   Section 5: Projects — Click-Only Smart-Animate Showcase + Hover Wiggle
+   (100% GPU transform + opacity — zero layout reflow, exact Figma angles)
+   ========================================================================== */
+
+.projects-split {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  --proj-idle-tile: clamp(134px, 9.4vw, 180px);
+  --proj-row-gap: clamp(20px, 1.5vw, 28px);
+}
+
+/* Constant-width left list column: zero reflow or text re-wrap during open/switch/close */
+.projects-list-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(88px, 11.5vh, 136px);
+  padding-top: clamp(28px, 3.8vh, 46px);
+  z-index: 4;
+}
+
+.project-row-v2 {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--proj-row-gap);
+  transition: opacity 0.32s var(--metro-decel);
+  will-change: opacity;
+}
+
+.project-row-v2.is-dimmed {
+  opacity: 0.15;
+}
+
+.project-row-v2.is-dimmed:hover {
+  opacity: 0.44;
+}
+
+.project-row-v2__logo-btn {
+  position: relative;
+  width: var(--proj-idle-tile);
+  height: var(--proj-idle-tile);
+  flex-shrink: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  overflow: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+  will-change: transform, opacity;
+  transition:
+    transform 0.36s var(--metro-decel),
+    opacity 0.2s ease-out;
+}
+
+.project-row-v2__logo-btn:focus-visible {
+  outline: 2px solid var(--metro-green-accent);
+  outline-offset: 4px;
+}
+
+/* Pure GPU Smart-Animate handoff for the selected row's idle logo */
+.project-row-v2.is-selected .project-row-v2__logo-btn {
+  transform: translate3d(180px, 0, 0) scale(0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.34s var(--metro-decel),
+    opacity 0.15s ease-out;
+}
+
+/* Foreground square logo wrapper (sits above the peeking screenshot strip) */
+.project-row-v2__tile-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  transition: transform 0.28s var(--metro-decel);
+  will-change: transform;
+}
+
+.project-row-v2__tile {
+  width: var(--proj-idle-tile);
+  height: var(--proj-idle-tile);
+}
+
+/* Playful tactile wiggle on hover (screenshots never open until clicked!) */
+.project-row-v2:not(.is-selected):hover .project-row-v2__tile-wrap {
+  animation: projectLogoWiggle 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes projectLogoWiggle {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  20% {
+    transform: translate3d(-1px, -2px, 0) rotate(-3.4deg) scale(1.035);
+  }
+  42% {
+    transform: translate3d(2px, -3px, 0) rotate(2.8deg) scale(1.045);
+  }
+  64% {
+    transform: translate3d(-1px, -2px, 0) rotate(-1.6deg) scale(1.038);
+  }
+  82% {
+    transform: translate3d(1px, -2px, 0) rotate(0.8deg) scale(1.032);
+  }
+  100% {
+    transform: translate3d(0, -2px, 0) rotate(0deg) scale(1.03);
+  }
+}
+
+/* 3 tilted (20deg) screenshots peeking behind the top-right corner (exact Figma geometry) */
+.project-tile-peek {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  transform-origin: center center;
+  transform: translate3d(0, 0, 0) rotate(20deg);
+  z-index: 1;
+  opacity: 1;
+  will-change: transform, opacity;
+  transition:
+    transform 0.32s var(--metro-decel),
+    opacity 0.22s ease-out;
+}
+
+.project-tile-peek--orbit {
+  top: -15.5%;
+  left: 25%;
+}
+
+.project-tile-peek--anntac {
+  top: -19%;
+  left: 21%;
+}
+
+/* Dimmed inactive row hides peek & arrow to match Figma hover variants */
+.project-row-v2.is-dimmed .project-tile-peek,
+.project-row-v2.is-dimmed .project-tile-arrow {
+  opacity: 0;
+}
+
+/* Trailing card-deck wiggle on the peeking screenshots when hovering an idle row */
+.project-row-v2:not(.is-selected):not(.is-dimmed):hover .project-tile-peek {
+  animation: projectPeekWiggle 0.58s cubic-bezier(0.22, 1, 0.36, 1) 28ms forwards;
+}
+
+@keyframes projectPeekWiggle {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(20deg);
+  }
+  22% {
+    transform: translate3d(9px, -9px, 0) rotate(26deg);
+  }
+  44% {
+    transform: translate3d(4px, -4px, 0) rotate(16.5deg);
+  }
+  66% {
+    transform: translate3d(9px, -8px, 0) rotate(24deg);
+  }
+  84% {
+    transform: translate3d(6px, -6px, 0) rotate(20.8deg);
+  }
+  100% {
+    transform: translate3d(7px, -6px, 0) rotate(22deg);
+  }
+}
+
+.project-tile-peek__card {
+  display: block;
+  width: calc(var(--proj-idle-tile) * 0.278);
+  border: 1px solid #058a00;
+  background: #090b16;
+  overflow: hidden;
+  flex-shrink: 0;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  transition: transform 0.34s var(--metro-decel);
+}
+
+.project-tile-peek__card + .project-tile-peek__card {
+  margin-left: -1px;
+}
+
+.project-row-v2:not(.is-selected):not(.is-dimmed):hover .project-tile-peek__card {
+  transform: translate3d(var(--peek-shift-x, 0px), var(--peek-lift, -4px), 0)
+    rotate(var(--peek-tilt, 0deg));
+}
+
+.project-tile-peek__card--orbit {
+  aspect-ratio: 9 / 16;
+}
+
+.project-tile-peek__card--anntac {
+  aspect-ratio: 1080 / 2340;
+}
+
+.project-tile-peek__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Bottom-right Metro green square arrow badge (exact Figma 25x25 / 16x16 ratio) */
+.project-tile-arrow {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: clamp(20px, 1.32vw, 25px);
+  height: clamp(20px, 1.32vw, 25px);
+  background-color: #058a00;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.22s ease-out;
+}
+
+.project-tile-arrow__svg {
+  width: clamp(13px, 0.84vw, 16px);
+  height: clamp(13px, 0.84vw, 16px);
+  display: block;
+  transition: transform 0.24s var(--metro-decel);
+}
+
+.project-row-v2:not(.is-selected):not(.is-dimmed):hover .project-tile-arrow__svg {
+  transform: translateX(2.5px);
+}
+
+/* Constant readable width so copy glides cleanly left on GPU without re-wrapping lines */
+.project-row-v2__copy {
+  width: clamp(260px, 31vw, 560px);
+  padding-top: 2px;
+  cursor: pointer;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform 0.44s var(--metro-decel);
+}
+
+.project-row-v2__copy:focus {
+  outline: none;
+}
+
+.project-row-v2__copy:focus-visible {
+  outline: 2px solid var(--metro-green-accent);
+  outline-offset: 6px;
+}
+
+.project-row-v2.is-selected .project-row-v2__copy {
+  transform: translate3d(calc((var(--proj-idle-tile) + var(--proj-row-gap)) * -1), 0, 0);
+}
+
+.project-title {
+  font-family: var(--font-metro-light);
+  font-size: clamp(24px, 2.35vw, 42px);
+  font-weight: 300;
+  line-height: 1.22;
+  color: var(--metro-fg);
+  margin-bottom: 10px;
+  letter-spacing: 0.01em;
+}
+
+.project-description {
+  font-size: clamp(14px, 1.18vw, 21px);
+  font-weight: 400;
+  line-height: 1.48;
+  color: var(--metro-fg-secondary);
+}
+
+.project-description__highlight {
+  color: #22e81a;
+}
+
+/* App icon square tiles */
+.project-app-tile {
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.project-app-tile--orbit {
+  background: #473bff;
+}
+
+.project-app-tile--anntac {
+  background: linear-gradient(45deg, #373af5 0%, #2b7cd3 52%, #1dd19a 100%);
+}
+
+.project-app-tile__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Right Showcase Host — clean breathing room past the flush-left active copy */
+.projects-fan-host {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: clamp(330px, 37vw, 720px);
+  right: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Pre-mounted showcase layers: Figma Smart-Animate flight from left tile into arched fan */
+.projects-fan-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: clamp(32px, 5.2vh, 66px);
+  gap: clamp(36px, 6.4vh, 78px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.28s ease-out,
+    visibility 0s linear 0.34s;
+}
+
+.projects-fan-stage--orbit {
+  --smart-origin-x: clamp(-560px, -36vw, -300px);
+  --smart-origin-y: clamp(-64px, -5.2vh, -28px);
+}
+
+.projects-fan-stage--anntac {
+  --smart-origin-x: clamp(-560px, -36vw, -300px);
+  --smart-origin-y: clamp(140px, 19vh, 210px);
+}
+
+.projects-fan-stage.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.24s ease-out,
+    visibility 0s linear 0s;
+}
+
+.projects-fan-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.4vw, 24px);
+}
+
+.projects-fan-group {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.65vw, 12px);
+}
+
+.fan-center-logo {
+  width: clamp(96px, 9.4vw, 180px);
+  height: clamp(96px, 9.4vw, 180px);
+  flex-shrink: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 5;
+  opacity: 0;
+  transform: translate3d(var(--smart-origin-x), var(--smart-origin-y), 0) scale(0.95);
+  will-change: transform, opacity;
+  transition:
+    transform 0.36s cubic-bezier(0.24, 0.82, 0.28, 1),
+    opacity 0.22s ease-out;
+}
+
+.projects-fan-stage.is-open .fan-center-logo {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.52s var(--metro-decel),
+    opacity 0.2s ease-out;
+}
+
+.fan-center-logo:hover {
+  filter: brightness(1.06);
+}
+
+.fan-center-logo__tile {
+  width: 100%;
+  height: 100%;
+}
+
+.fan-shot {
+  position: relative;
+  border: none;
+  padding: 0;
+  background: #090b16;
+  overflow: hidden;
+  cursor: zoom-in;
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  will-change: transform, opacity;
+  /* Closed / retracting state: tucked behind that row's left idle logo at 20deg */
+  transform: translate3d(
+      calc(var(--smart-origin-x) - var(--shot-rel-x, 0vw)),
+      calc(var(--smart-origin-y) - 18px),
+      0
+    )
+    rotate(20deg) scale(0.36);
+  transition:
+    transform 0.36s cubic-bezier(0.24, 0.82, 0.28, 1) 0ms,
+    opacity 0.22s ease-out 0ms,
+    outline-color 0.16s ease-out;
+}
+
+.projects-fan-stage--orbit .fan-shot {
+  width: clamp(68px, 7.05vw, 135px);
+  aspect-ratio: 9 / 16;
+}
+
+.projects-fan-stage--anntac .fan-shot {
+  width: clamp(72px, 7.7vw, 149px);
+  aspect-ratio: 1080 / 2340;
+}
+
+.fan-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Open arched Figma fan with progressive -12deg / -10deg / +8deg / +10deg / +12deg angles */
+.projects-fan-stage.is-open .fan-shot {
+  opacity: 1;
+  transform: translate3d(0, var(--fan-y, 0px), 0) rotate(var(--fan-angle, 0deg)) scale(1);
+  transition:
+    transform 0.54s var(--metro-decel) calc(18ms + var(--fan-i, 0) * 26ms),
+    opacity 0.24s ease-out calc(18ms + var(--fan-i, 0) * 26ms),
+    outline-color 0.16s ease-out;
+}
+
+.projects-fan-stage.is-open .fan-shot:hover {
+  transform: translate3d(0, calc(var(--fan-y, 0px) - 10px), 0)
+    rotate(var(--fan-hover-angle, 0deg)) scale(1.06);
+  transition-delay: 0ms;
+  transition-duration: 0.22s;
+  outline-color: rgba(255, 255, 255, 0.72);
+  z-index: 12;
+}
+
+/* Two Dark-Gray (#333333) Metro Action Tiles beneath the fan (exact Figma 200x200 ratio) */
+.projects-action-tiles {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(16px, 1.25vw, 24px);
+}
+
+.project-action-tile-slot {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  will-change: transform, opacity;
+  transition:
+    transform 0.22s ease-out 0ms,
+    opacity 0.18s ease-out 0ms;
+}
+
+.projects-fan-stage.is-open .project-action-tile-slot {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.42s var(--metro-decel) 90ms,
+    opacity 0.28s ease-out 90ms;
+}
+
+.projects-fan-stage.is-open .project-action-tile-slot:nth-child(2) {
+  transition-delay: 145ms;
+}
+
+.project-action-tile {
+  position: relative;
+  width: clamp(112px, 10.4vw, 200px);
+  height: clamp(112px, 10.4vw, 200px);
+  background-color: #333333;
+  color: #ffffff;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.project-action-tile:hover {
+  background-color: #424242;
+  outline-color: rgba(255, 255, 255, 0.32);
+}
+
+.project-action-tile:focus-visible {
+  outline: 2px solid var(--metro-green-accent);
+  outline-offset: 4px;
+}
+
+.project-action-tile__icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  transform: translateZ(16px);
+  transition: transform 0.26s var(--metro-decel);
+}
+
+.project-action-tile:hover .project-action-tile__icon-wrap {
+  transform: translate3d(0, -3px, 22px);
+}
+
+.project-action-tile__icon {
+  width: clamp(42px, 3.33vw, 64px);
+  height: clamp(42px, 3.33vw, 64px);
+  display: block;
+}
+
+.project-action-tile__label {
+  position: absolute;
+  left: clamp(12px, 0.9vw, 17px);
+  bottom: clamp(10px, 0.8vw, 16px);
+  font-size: clamp(14px, 1.04vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: #ffffff;
+  transform: translateZ(10px);
+}
+
+/* Lightbox modal for inspecting full-res screenshots */
+.metro-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.94);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  animation: metroSwivelOpen 0.34s var(--metro-decel);
+}
+
+@keyframes metroSwivelOpen {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(-14deg) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1000px) rotateY(0deg) scale(1);
+  }
+}
+
+.metro-lightbox__img {
+  max-width: min(90vw, 460px);
+  max-height: 82dvh;
+  object-fit: contain;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.metro-lightbox__bar {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  color: var(--metro-fg-secondary);
+}
+
+.metro-lightbox__btn {
+  background: #222222;
+  border: 1px solid #444444;
+  color: #ffffff;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.metro-lightbox__btn:hover {
+  background: var(--metro-green-tile);
+  border-color: var(--metro-green-tile);
+}
+
+/* ==========================================================================
+   Section 6: Certifications (Left 4 cert items + Right stacked Metro cards)
+   ========================================================================== */
+
+.certifications-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(36px, 5vw, 96px);
+  width: 100%;
+}
+
+.certifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3.2vh, 36px);
+  flex: 1 1 600px;
+  max-width: 760px;
+}
+
+.certification-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.certification-issuer-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.certification-issuer {
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 400;
+  color: var(--metro-fg-secondary);
+  line-height: 1.35;
+}
+
+.certification-link {
+  font-size: clamp(11px, 0.85vw, 13px);
+  font-weight: 400;
+  color: var(--metro-fg-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.16s ease-out;
+}
+
+.certification-link:hover,
+.certification-item:hover .certification-link {
+  color: var(--metro-green-accent);
+}
+
+.certification-title {
+  font-family: var(--font-metro);
+  font-size: clamp(20px, 1.85vw, 27px);
+  font-weight: 400;
+  color: var(--metro-fg);
+  line-height: 1.28;
+}
+
+.certification-title-link {
+  color: inherit;
+  transition: color 0.16s ease-out;
+}
+
+.certification-title-link:hover {
+  color: #e6ffe5;
+}
+
+.certification-date {
+  font-size: clamp(13.5px, 1.05vw, 15.5px);
+  font-weight: 400;
+  color: var(--metro-fg-secondary);
+  line-height: 1.35;
+}
+
+/* Right Stacked Metro Certificates Artwork */
+.cert-stack-wrap {
+  width: clamp(240px, min(32vw, 56vh), 440px);
+  flex-shrink: 0;
+  margin-right: clamp(0px, 2vw, 36px);
+}
+
+.cert-stack-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.cert-sheet {
+  transition: transform 0.26s var(--metro-decel);
+}
+
+.cert-sheet.is-highlighted {
+  transform: translate3d(6px, -6px, 0);
+}
+
+/* Fan stacked certificate sheets into place on Certifications enter */
+.metro-page-layer.is-entering .cert-sheet--3 {
+  animation: metroCertFan 0.56s var(--metro-decel) 100ms both;
+}
+
+.metro-page-layer.is-entering .cert-sheet--2 {
+  animation: metroCertFan 0.56s var(--metro-decel) 150ms both;
+}
+
+.metro-page-layer.is-entering .cert-sheet--1 {
+  animation: metroCertFan 0.56s var(--metro-decel) 200ms both;
+}
+
+.metro-page-layer.is-entering .cert-sheet--0 {
+  animation: metroCertFan 0.58s var(--metro-decel) 250ms both;
+}
+
+@keyframes metroCertFan {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24px, 24px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   Section 7: Get in Touch (Contact Form + Full-Height Right Handshake Panel)
+   ========================================================================== */
+
+.contact-content-wrap {
+  width: calc(63.4vw - var(--pane-pad-x));
+  max-width: calc(63.4vw - var(--pane-pad-x));
+  padding-right: clamp(24px, 3.2vw, 56px);
+}
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.85fr) minmax(260px, 1.15fr);
+  align-items: start;
+  gap: clamp(28px, 3.8vw, 64px);
+  width: 100%;
+}
+
+.contact-prompt {
+  font-family: var(--font-metro-light);
+  font-size: clamp(24px, 2.35vw, 36px);
+  font-weight: 300;
+  line-height: 1.32;
+  color: var(--metro-fg);
+  padding-top: clamp(32px, 6.5vh, 72px);
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contact-label {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--metro-fg-secondary);
+  letter-spacing: 0.015em;
+}
+
+.contact-input,
+.contact-textarea {
+  width: 100%;
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #ffffff;
+  border-radius: 0;
+  padding: 9px 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  outline: none;
+  transition: border-color 0.15s ease-out;
+}
+
+.contact-input:focus,
+.contact-textarea:focus {
+  border-color: var(--metro-green-accent);
+}
+
+.contact-textarea {
+  min-height: clamp(145px, 23vh, 210px);
+  resize: vertical;
+}
+
+.contact-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.contact-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--metro-green-tile);
+  color: #ffffff;
+  border: none;
+  border-radius: 0;
+  padding: 9px 24px;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.contact-submit:hover {
+  background: var(--metro-green-tile-hover);
+}
+
+.contact-submit__arrow {
+  display: inline-block;
+  transition: transform 0.22s var(--metro-decel);
+}
+
+.contact-submit:hover .contact-submit__arrow {
+  transform: translateX(4px);
+}
+
+.contact-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.contact-status {
+  font-size: 13.5px;
+  color: var(--metro-fg-secondary);
+  line-height: 1.4;
+}
+
+.contact-status--success {
+  color: var(--metro-green-accent);
+}
+
+/* Full-height right dark-gray Metro panel spanning top-to-bottom (0..100dvh) */
+.contact-art-panel {
+  position: absolute;
+  top: calc(var(--header-height) * -1);
+  right: 0;
+  width: 36.6vw;
+  height: 100dvh;
+  background-color: #333333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.metro-page-layer.is-entering.dir-next .contact-art-panel {
+  animation: metroContactPanelInRight 0.58s var(--metro-decel) 70ms both;
+}
+
+.metro-page-layer.is-entering.dir-prev .contact-art-panel {
+  animation: metroContactPanelInLeft 0.58s var(--metro-decel) 70ms both;
+}
+
+.metro-page-layer.is-exiting .contact-art-panel {
+  animation: metroCalmFadeOut 0.2s ease-in forwards;
+}
+
+@keyframes metroContactPanelInRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(140px, 0, 0);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes metroContactPanelInLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-100px, 0, 0);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.contact-handshake {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.metro-page-layer.is-entering .contact-handshake {
+  animation: metroHandshakeArrive 0.68s var(--metro-decel) 170ms both;
+}
+
+@keyframes metroHandshakeArrive {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Keep bottom nav crisp over the left black region without painting black across the #333333 right panel */
+.panorama-shell.is-contact-active .metro-bottom-nav {
+  background: transparent;
+}
+
+.panorama-shell.is-contact-active .metro-scroll-cue {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ==========================================================================
+   Subtle Metro Bottom Pivot Bar (shows progress & enables instant jump)
+   ========================================================================== */
+
+.metro-bottom-nav {
+  position: fixed;
+  left: var(--pane-pad-x);
+  right: var(--pane-pad-x);
+  bottom: 0;
+  height: var(--bottom-bar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: linear-gradient(to top, #000000 72%, rgba(0, 0, 0, 0));
+  z-index: 25;
+  transition: opacity var(--proj-duration) var(--proj-ease);
+}
+
+.metro-nav-items {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 26px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.metro-nav-items::-webkit-scrollbar {
+  display: none;
+}
+
+.metro-nav-btn {
+  background: none;
+  border: none;
+  padding: 6px 0;
+  color: var(--metro-fg-subtle);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s ease-out;
+}
+
+.metro-nav-btn:hover {
+  color: var(--metro-fg-secondary);
+}
+
+.metro-nav-btn.is-active {
+  color: var(--metro-fg);
+}
+
+.metro-nav-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--metro-green-tile);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.36s var(--metro-decel);
+}
+
+.metro-nav-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+.metro-scroll-cue {
+  font-size: 12px;
+  color: var(--metro-fg-subtle);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  :root {
+    --peek-width: 56px;
+    --pane-pad-x: 24px;
+    --title-left: 16px;
+    --header-height: 78px;
+    --title-size: clamp(36px, 9vw, 62px);
+  }
+
+  .hero-layout {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 28px;
+    padding-top: 12px;
+  }
+
+  .hero-mosaic-wrap {
+    width: min(82vw, 340px);
+    margin-right: 0;
+  }
+
+  .hero-role-title {
+    white-space: normal;
+  }
+
+  .about-layout {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .about-photo-frame {
+    width: min(82vw, 320px);
+    padding: 20px;
+  }
+
+  .experience-layout {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .exp-tile-grid-wrap {
+    width: min(88vw, 360px);
+    margin-top: 0;
+  }
+
+  .certifications-layout {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .cert-stack-wrap {
+    width: min(64vw, 240px);
+    margin-right: 0;
+  }
+
+  .projects-split {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .project-row-v2__copy {
+    width: auto;
+    flex: 1 1 auto;
+  }
+
+  .projects-fan-host {
+    position: relative;
+    left: auto;
+    right: auto;
+    width: 100%;
+    min-height: 360px;
+  }
+
+  .contact-content-wrap {
+    width: 100%;
+    max-width: 100%;
+    padding-right: 0;
+  }
+
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .contact-prompt {
+    padding-top: 0;
+  }
+
+  .contact-art-panel {
+    position: relative;
+    top: 0;
+    right: auto;
+    width: 100%;
+    height: auto;
+    min-height: 150px;
+    margin-top: 24px;
+    padding: 0;
+  }
+
+  .metro-scroll-cue {
+    display: none;
+  }
+
+  .panorama-content {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .panorama-content::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Gentle Reduced-Motion Mode:
+   Replaces 3D Y-axis Turnstile rotation with calm 2D cross-glide while keeping
+   fluid transitions visible (avoids breaking animations when Windows OS
+   "Animation effects" is toggled off for performance).
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .metro-page-layer.is-exiting.dir-next .metro-stagger,
+  .metro-page-layer.is-exiting.dir-prev .metro-stagger {
+    animation-name: metroCalmFadeOut;
+    animation-duration: 0.2s;
+  }
+
+  .metro-page-layer.is-entering.dir-next .metro-stagger,
+  .metro-page-layer.is-boot .metro-stagger {
+    animation-name: metroCalmSlideRight;
+    animation-duration: 0.42s;
+  }
+
+  .metro-page-layer.is-entering.dir-prev .metro-stagger {
+    animation-name: metroCalmSlideLeft;
+    animation-duration: 0.42s;
+  }
+
+  .metro-tilt-surface {
+    transform: scale(var(--tilt-scale)) !important;
+  }
+}
+
+@keyframes metroCalmFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes metroCalmSlideRight {
+  from {
+    opacity: 0;
+    transform: translate3d(56px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes metroCalmSlideLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-56px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
