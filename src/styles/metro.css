@@ -858,16 +858,16 @@ a {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: clamp(36px, 5vw, 84px);
+  gap: clamp(28px, 4vw, 68px);
   width: 100%;
 }
 
 .experience-list {
   display: flex;
   flex-direction: column;
-  gap: clamp(26px, 4vh, 42px);
-  flex: 1 1 560px;
-  max-width: 600px;
+  gap: clamp(20px, 2.8vh, 32px);
+  flex: 1 1 600px;
+  max-width: clamp(580px, 47vw, 760px);
 }
 
 .experience-item {
@@ -876,11 +876,11 @@ a {
 }
 
 .experience-role-header--primary {
-  margin-bottom: clamp(16px, 2.4vh, 24px);
+  margin-bottom: clamp(12px, 1.8vh, 18px);
 }
 
 .experience-role-header--secondary {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .experience-role-line {
@@ -898,41 +898,41 @@ a {
 
 .experience-role--primary {
   font-family: var(--font-metro);
-  font-size: clamp(26px, 2.5vw, 38px);
+  font-size: clamp(30px, 2.75vw, 42px);
   letter-spacing: 0.005em;
 }
 
 .experience-role--secondary {
   font-family: var(--font-metro);
-  font-size: clamp(19px, 1.7vw, 24px);
+  font-size: clamp(22px, 1.9vw, 28px);
   letter-spacing: 0.01em;
 }
 
 .experience-meta {
-  font-size: clamp(12.5px, 0.95vw, 14px);
+  font-size: clamp(14px, 1.05vw, 16px);
   font-weight: 400;
-  color: var(--metro-fg-muted);
+  color: #b0b0b0;
   margin-top: 4px;
   letter-spacing: 0.015em;
 }
 
 .experience-inline-date {
-  font-size: clamp(12.5px, 0.95vw, 14px);
+  font-size: clamp(14px, 1.05vw, 16px);
   font-weight: 400;
-  color: var(--metro-fg-muted);
+  color: #b0b0b0;
   letter-spacing: 0.015em;
 }
 
 .experience-projects {
   display: flex;
   flex-direction: column;
-  gap: clamp(18px, 2.6vh, 26px);
+  gap: clamp(14px, 2vh, 22px);
 }
 
 .experience-project {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 
 .experience-project-header {
@@ -943,49 +943,49 @@ a {
 }
 
 .experience-project-name {
-  font-size: clamp(21px, 1.75vw, 25px);
+  font-size: clamp(22px, 1.85vw, 27px);
   font-weight: 700;
   color: var(--metro-fg);
   line-height: 1.25;
 }
 
 .experience-project-desc {
-  font-size: clamp(14px, 1.12vw, 16.5px);
-  line-height: 1.54;
-  color: var(--metro-fg-secondary);
+  font-size: clamp(16px, 1.28vw, 19.5px);
+  line-height: 1.48;
+  color: #e0e0e0;
 }
 
 .experience-project-tags {
-  font-size: clamp(12px, 0.92vw, 13.5px);
+  font-size: clamp(14px, 1.04vw, 16px);
   font-weight: 400;
   line-height: 1.35;
   letter-spacing: 0.01em;
-  color: #06b000;
-  margin-top: -1px;
+  color: #10c80a;
+  margin-top: 1px;
 }
 
 .experience-bullets {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .experience-bullet {
   position: relative;
-  padding-left: 16px;
-  font-size: clamp(14px, 1.1vw, 16px);
-  line-height: 1.54;
-  color: var(--metro-fg-secondary);
+  padding-left: 18px;
+  font-size: clamp(16px, 1.26vw, 19px);
+  line-height: 1.48;
+  color: #e0e0e0;
 }
 
 .experience-bullet::before {
   content: '';
   position: absolute;
-  left: 2px;
-  top: 0.62em;
-  width: 4px;
-  height: 4px;
+  left: 3px;
+  top: 0.58em;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background-color: var(--metro-fg);
 }

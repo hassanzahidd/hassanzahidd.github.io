@@ -89,9 +89,8 @@ export const RESUME_URL = '/resume.pdf';
 export const HERO_DATA = {
   roleLines: ['ui/ux & android app', 'developer'],
   taglineLines: [
-    'I craft seamless mobile experiences',
-    'with robust architecture and',
-    'beautiful ui.',
+    'I craft seamless mobile experiences with',
+    'robust architecture and beautiful ui.',
   ],
   tiles: {
     contactLabel: 'get in touch',
